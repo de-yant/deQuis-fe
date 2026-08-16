@@ -28,6 +28,10 @@ withDefaults(
         <slot />
       </div>
     </div>
+
+    <div v-if="$slots.right" class="hero-right">
+      <slot name="right" />
+    </div>
   </section>
 </template>
 
@@ -106,6 +110,12 @@ withDefaults(
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 16px;
+}
+
+.hero-right {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
