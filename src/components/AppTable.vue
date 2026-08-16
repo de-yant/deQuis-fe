@@ -23,6 +23,7 @@ const props = withDefaults(
     columns: AppColumn[]
     rows: Record<string, any>[]
     rowKey?: string
+    rowClass?: (row: Record<string, any>) => string
     emptyText?: string
     showToggle?: boolean
     pageSize?: number
@@ -125,7 +126,7 @@ const displayEmptyText = computed(() => (hasActiveFilter.value ? 'No matching da
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in visibleRows" :key="row[rowKey]">
+          <tr v-for="row in visibleRows" :key="row[rowKey]" :class="rowClass?.(row)">
             <td
               v-for="col in columns"
               :key="col.key"
@@ -147,7 +148,7 @@ const displayEmptyText = computed(() => (hasActiveFilter.value ? 'No matching da
     </div>
 
     <div v-else-if="filteredRows.length" class="table-grid">
-      <div v-for="row in visibleRows" :key="row[rowKey]" class="grid-card">
+      <div v-for="row in visibleRows" :key="row[rowKey]" class="grid-card" :class="rowClass?.(row)">
         <div v-for="col in columns" :key="col.key" class="grid-item">
           <div class="grid-label">{{ col.label }}</div>
           <div class="grid-value" :style="{ textAlign: col.align || 'left' }">
@@ -215,27 +216,51 @@ const displayEmptyText = computed(() => (hasActiveFilter.value ? 'No matching da
 }
 .app-table table { min-width: 100%; }
 .app-table thead th { position: sticky; top: 0; z-index: 1; }
+.app-table th,
+.app-table td { white-space: nowrap; }
 
 .table-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
 }
 .grid-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
+  border-radius: 14px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.grid-item { display: flex; flex-direction: column; gap: 2px; }
+.grid-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  border-color: var(--primary);
+}
+.grid-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.grid-item:last-child { border-bottom: none; }
 .grid-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   color: var(--muted);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
-.grid-value { font-size: 0.92rem; font-weight: 600; word-break: break-word; }
+.grid-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  word-break: break-word;
+  text-align: right;
+  min-width: 0;
+}
 </style>

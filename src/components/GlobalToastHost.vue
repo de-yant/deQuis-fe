@@ -34,7 +34,7 @@ const typeMap: Record<string, { icon: IconName; color: string }> = {
 <style scoped>
 .toast-host {
   position: fixed;
-  top: 14px;
+  top: 74px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 200;
@@ -42,11 +42,11 @@ const typeMap: Record<string, { icon: IconName; color: string }> = {
   flex-direction: column;
   gap: 10px;
   width: min(380px, calc(100vw - 32px));
-  ptster-events: none;
+  pointer-events: none;
 }
 
 .toast {
-  ptster-events: auto;
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: 12px;

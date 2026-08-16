@@ -169,8 +169,8 @@ onMounted(load)
       <template #actions="{ row }">
         <div style="display: flex; gap: 8px; justify-content: flex-end">
           <AppButton size="sm" @click="openEdit(row)"><AppIcon name="pencil" :size="14" /> Edit</AppButton>
-          <AppButton size="sm" variant="danger" :disabled="deleting" @click="removeClass(row)">
-            <AppIcon name="trash" :size="14" /> Hapus
+            <AppButton size="sm" variant="danger" :disabled="deleting" @click="removeClass(row)">
+              <AppIcon name="trash" :size="14" /> Delete
           </AppButton>
         </div>
       </template>

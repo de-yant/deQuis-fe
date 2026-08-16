@@ -40,7 +40,7 @@ withDefaults(
   padding: 26px 26px;
   border-radius: 20px;
   border: 1px solid var(--border);
-  background: linear-gradient(135deg, var(--card) 0%, var(--bg2, var(--card)) 60%, var(--card) 100%);
+  background: var(--card);
   overflow: hidden;
   margin-bottom: 22px;
   transition: box-shadow 0.2s ease;
@@ -110,16 +110,20 @@ withDefaults(
 
 @media (max-width: 640px) {
   .hero {
-    padding: 18px 16px;
-    gap: 14px;
-    border-radius: 16px;
+    padding: 12px 14px;
+    gap: 12px;
+    border-radius: 14px;
+    margin-bottom: 10px;
   }
   .hero-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
   }
-  .hero h1 { font-size: 1.12rem; }
-  .hero-subtitle { font-size: 0.82rem; }
+  .hero-icon :deep(svg) { width: 20px; height: 20px; }
+  .hero h1 { font-size: 1rem; margin-bottom: 3px; }
+  .hero-subtitle { font-size: 0.78rem; }
+  .hero-badge { margin-top: 6px; }
+  .hero-actions { margin-top: 10px; }
 }
 </style>

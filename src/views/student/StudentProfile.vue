@@ -13,7 +13,6 @@ const router = useRouter()
 
 const nickname = ref(store.student?.nickname || '')
 const loading = ref(false)
-
 const charCount = computed(() => [...nickname.value].length)
 
 async function save() {
@@ -28,7 +27,7 @@ async function save() {
     }
     toast.success('Nickname saved', 'Your display name has been updated')
   } catch (e) {
-    toast.error('Failed menyimpan', (e as Error).message)
+    toast.error('Failed', (e as Error).message)
   } finally {
     loading.value = false
   }
@@ -36,43 +35,61 @@ async function save() {
 </script>
 
 <template>
-  <div class="container" style="max-width: 620px">
+  <div class="container" style="max-width: 640px">
+    <!-- Profile Header -->
     <AppHero
-      title="Student Profile"
-      subtitle="Set a nickname for the student display"
+      :title="store.student?.name || 'Profile'"
+      :subtitle="`${store.student?.nisn || ''} · ${store.student?.className || ''}`.trim()"
       icon="user"
     />
 
+    <!-- Nickname Card -->
     <div class="card">
-      <h3 style="font-size: 0.95rem; margin-bottom: 4px">Nickname</h3>
+      <div class="section-title">Nickname</div>
       <p class="muted" style="font-size: 0.82rem; margin-bottom: 14px">
-        This name shows on student pages (home & ranking). Admin and teachers still see the real name.
-        Emoji diperbolehkan.
+        This name shows on student pages (home & ranking). Admin and teachers see the real name. Emoji allowed.
       </p>
 
-      <label class="muted" style="font-size: 0.8rem">Real Name</label>
-      <div class="name-box">{{ store.student?.name }} <span class="muted">({{ store.student?.className }})</span></div>
+      <label class="field-label">Real Name</label>
+      <div class="name-box">
+        {{ store.student?.name }}
+        <span class="chip available" style="margin-left: 8px">{{ store.student?.className }}</span>
+      </div>
 
-      <label class="muted" style="font-size: 0.8rem; display: block; margin-top: 14px">Name Samaran</label>
+      <label class="field-label" style="margin-top: 14px; display: flex; align-items: center; gap: 6px">
+        Nickname <span class="char-counter-inline">{{ charCount }}/30</span>
+      </label>
       <input
         v-model="nickname"
-        placeholder="Leave empty to use your real name, emoji boleh"
+        placeholder="Leave empty for real name, emoji allowed"
         style="margin-top: 6px"
       />
-      <p class="muted" style="font-size: 0.72rem; margin-top: 4px">{{ charCount }}/30 karakter.</p>
 
-      <AppButton variant="primary" :loading="loading" style="margin-top: 14px" @click="save">
-        <AppIcon name="check" :size="16" /> Save
-      </AppButton>
+      <div class="form-actions">
+        <AppButton variant="ghost" @click="router.push('/home')">
+          <AppIcon name="arrow-left" :size="16" /> Back
+        </AppButton>
+        <AppButton variant="primary" :loading="loading" @click="save">
+          <AppIcon name="check" :size="16" /> Save
+        </AppButton>
+      </div>
     </div>
-
-    <AppButton variant="ghost" style="margin-top: 14px" @click="router.push('/home')">
-      <AppIcon name="arrow-left" :size="16" /> Back to Home
-    </AppButton>
   </div>
 </template>
 
 <style scoped>
+.section-title { font-size: 0.95rem; margin-bottom: 4px; }
+.field-label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+.char-counter {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.char-counter-inline {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 400;
+}
 .name-box {
   padding: 10px 14px;
   border-radius: 10px;
@@ -80,5 +97,13 @@ async function save() {
   border: 1px solid var(--border);
   margin-top: 6px;
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
 }
 </style>

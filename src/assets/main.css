@@ -16,7 +16,7 @@
   --selected: #1b2b5e;
   --selected-correct: #12351f;
   --selected-wrong: #3a1520;
-  --nav-bg: rgba(11, 16, 32, 0.8);
+  --nav-bg: rgba(11, 16, 32, 0.96);
   --node-bg: #0e1730;
   --chip-available: #14363b;
   --chip-locked: #262b3f;
@@ -45,7 +45,7 @@
   --selected: #e0e8ff;
   --selected-correct: #d6f5e4;
   --selected-wrong: #ffe1e7;
-  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-bg: rgba(255, 255, 255, 0.96);
   --node-bg: #f2f5ff;
   --chip-available: #e0f7ec;
   --chip-locked: #eef0f7;
@@ -149,7 +149,6 @@ input:focus { border-color: var(--primary); }
   padding: 14px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--nav-bg);
-  backdrop-filter: blur(6px);
   position: sticky;
   top: 0;
   z-index: 10;

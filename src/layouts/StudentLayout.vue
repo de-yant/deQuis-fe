@@ -23,7 +23,7 @@ watch(
 )
 
 function onDocClick(e: MouseEvent) {
-  if (navRef.value && !navRef.value.contains(e.target as Node)) {
+  if (navRef.value && !e.composedPath().includes(navRef.value)) {
     menuOpen.value = false
   }
 }

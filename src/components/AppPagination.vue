@@ -26,7 +26,7 @@ const shown = computed(() => props.pageSize > 0 && props.total > props.pageSize)
       <AppIcon name="arrow-left" :size="16" />
     </AppButton>
     <span class="muted">Page {{ page }} of {{ totalPages }} · {{ total }} items</span>
-    <AppButton size="sm" :disabled="page >= totalPages" title="Berikutnya" class="icon-btn" @click="page++">
+    <AppButton size="sm" :disabled="page >= totalPages" title="Next" class="icon-btn" @click="page++">
       <AppIcon name="arrow-right" :size="16" />
     </AppButton>
   </div>

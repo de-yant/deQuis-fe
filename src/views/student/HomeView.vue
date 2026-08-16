@@ -75,16 +75,24 @@ function stepIcon(idx: number): IconName {
   return stepIcons[idx] ?? 'award'
 }
 
-const tip = ref<{ left: number; y: number; item: RoadmapItem; idx: number; arrowLeft: number } | null>(null)
+const tip = ref<{ left: number; y: number; item: RoadmapItem; idx: number; arrowLeft: number; placement: 'top' | 'bottom' } | null>(null)
 
 const TOOLTIP_W = 230
+const TOOLTIP_H = 170
 
 function showTip(e: MouseEvent, item: RoadmapItem, idx: number) {
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
   const cx = r.left + r.width / 2
+  const gap = 10
+  let placement: 'top' | 'bottom' = 'top'
+  let y = r.top - gap
+  if (y - TOOLTIP_H < 8) {
+    placement = 'bottom'
+    y = r.bottom + gap
+  }
   const left = Math.min(Math.max(cx, TOOLTIP_W / 2 + 8), window.innerWidth - TOOLTIP_W / 2 - 8)
   const arrowLeft = cx - left + TOOLTIP_W / 2
-  tip.value = { left, y: r.top - 12, item, idx, arrowLeft }
+  tip.value = { left, y, item, idx, arrowLeft, placement }
 }
 function hideTip() {
   tip.value = null
@@ -111,7 +119,7 @@ const rows = computed(() => {
 const svgW = ref(0)
 const svgH = ref(0)
 const pathD = ref('')
-const arrow = ref<{ x0: number; y0: number; x1: number; y1: number; n: number } | null>(null)
+const arrow = ref<{ x0: number; y0: number; x1: number; y1: number; n: number; path: string } | null>(null)
 const radar = ref<{ x: number; y: number; n: number } | null>(null)
 
 function drawPath() {
@@ -130,26 +138,19 @@ function drawPath() {
     pathD.value = ''
     return
   }
-const pad = 60
+  const pad = 60
+  const connector = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const dy = Math.abs(b.y - a.y)
+    if (dy < 24) return ` L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+    const side = a.x > svgW.value / 2 ? 'right' : 'left'
+    if (side === 'right') {
+      return ` L ${(a.x + pad).toFixed(1)} ${a.y.toFixed(1)} L ${(a.x + pad).toFixed(1)} ${b.y.toFixed(1)} L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+    }
+    return ` L ${(a.x - pad).toFixed(1)} ${a.y.toFixed(1)} L ${(a.x - pad).toFixed(1)} ${b.y.toFixed(1)} L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+  }
   let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]
-    const b = pts[i]
-    const dy = Math.abs(b.y - a.y)
-    if (dy < 24) {
-      d += ` L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
-    } else {
-      const side = a.x > svgW.value / 2 ? 'right' : 'left'
-      if (side === 'right') {
-        d += ` L ${(a.x + pad).toFixed(1)} ${a.y}`
-        d += ` L ${(a.x + pad).toFixed(1)} ${b.y.toFixed(1)}`
-        d += ` L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
-      } else {
-        d += ` L ${(a.x - pad).toFixed(1)} ${a.y}`
-        d += ` L ${(a.x - pad).toFixed(1)} ${b.y.toFixed(1)}`
-        d += ` L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
-      }
-    }
+    d += connector(pts[i - 1], pts[i])
   }
   pathD.value = d
 
@@ -166,7 +167,8 @@ const pad = 60
     const p2 = pts[nextA]
     const len = Math.hypot(p2.x - p1.x, p2.y - p1.y)
     const n = len > 140 ? 4 : 2
-    arrow.value = { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y, n }
+    const path = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}` + connector(p1, p2)
+    arrow.value = { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y, n, path }
   } else {
     arrow.value = null
   }
@@ -247,7 +249,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     <AppHero
       :title="`Hi, ${store.displayName}`"
       :subtitle="`${store.student?.className} · ${store.currentSubject?.name}`"
-      icon="home"
+      icon="graduation"
     />
 
 <div class="stats-row">
@@ -294,7 +296,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             :key="`a${i}`"
             class="snake-arrow"
             :style="{
-              offsetPath: `path('M ${arrow?.x0} ${arrow?.y0} L ${arrow?.x1} ${arrow?.y1}')`,
+              offsetPath: `path('${arrow?.path}')`,
               animationDelay: `-${((i - 1) / (arrow?.n || 1)) * 1.6}s`
             }"
             d="M -7 9 L 7 0 L -7 -9"
@@ -348,9 +350,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   <div
     v-if="tip"
     class="map-tooltip"
+    :class="tip.placement"
     :style="{ left: tip.left + 'px', top: tip.y + 'px' }"
   >
-    <div class="tt-arrow" :style="{ left: tip.arrowLeft + 'px' }"></div>
+    <div v-if="tip.placement === 'top'" class="tt-arrow-bottom" :style="{ left: tip.arrowLeft + 'px' }"></div>
+    <div v-if="tip.placement === 'bottom'" class="tt-arrow-top" :style="{ left: tip.arrowLeft + 'px' }"></div>
     <div class="tt-glow" :class="tip.item.isFinal ? 'boss' : ''"></div>
     <div class="tt-icon" :class="tip.item.status.toLowerCase()">
       <AppIcon
@@ -360,9 +364,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     </div>
     <div class="tt-status" :class="tip.item.status.toLowerCase()">{{ statusLabel[tip.item.status] }}</div>
     <div class="tt-title">{{ cleanQuizTitle(tip.item.title) }}</div>
-    <div class="tt-desc">{{ tip.item.description || tip.item.topic || 'Quizzes mata pelajaran' }}</div>
+    <div class="tt-desc">{{ tip.item.description || tip.item.topic || 'Quizzes' }}</div>
     <div class="tt-meta">
-      <span class="tt-chip"><AppIcon name="clock" :size="12" /> {{ tip.item.duration }} mnt</span>
+      <span class="tt-chip"><AppIcon name="clock" :size="12" /> {{ tip.item.duration }} min</span>
       <span class="tt-chip"><AppIcon name="trophy" :size="12" /> {{ tip.item.points }} pts</span>
     </div>
   </div>
@@ -467,7 +471,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   width: 100%;
   height: 100%;
   z-index: 0;
-  ptster-events: none;
+  pointer-events: none;
 }
 .snake-path {
   fill: none;
@@ -497,7 +501,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   border: 3px solid var(--primary);
   opacity: 0;
   z-index: 4;
-  ptster-events: none;
+  pointer-events: none;
   animation: radar 1.6s ease-out infinite;
 }
 @keyframes radar {
@@ -537,7 +541,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   font-weight: 800;
   font-size: 0.9rem;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
-  cursor: ptster;
+  cursor: pointer;
 }
 .roadmap-node:hover {
   transform: scale(1.12);
@@ -590,7 +594,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
 .map-tooltip {
   position: fixed;
-  transform: translate(-50%, -100%);
   width: 230px;
   display: flex;
   flex-direction: column;
@@ -602,18 +605,31 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   border-radius: 14px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
   z-index: 200;
-  ptster-events: none;
+  pointer-events: none;
   text-align: center;
 }
-.map-tooltip::after {
-  content: none;
+.map-tooltip.top {
+  transform: translate(-50%, -100%);
 }
-.tt-arrow {
+.map-tooltip.bottom {
+  transform: translate(-50%, 0);
+}
+
+.tt-arrow-bottom {
   position: absolute;
-  top: 100%;
+  bottom: -8px;
+  left: 50%;
   transform: translateX(-50%);
-  border: 7px solid transparent;
+  border: 6px solid transparent;
   border-top-color: var(--border);
+}
+.tt-arrow-top {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: var(--border);
 }
 
 .tt-glow {
